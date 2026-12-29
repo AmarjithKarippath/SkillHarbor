@@ -37,6 +37,14 @@ Find the section that fits and add an item:
 
 Run `npm run build` to check it builds, then open a pull request.
 
+## Deploy
+
+The site runs on Cloudflare Workers as static assets, set up in [`wrangler.jsonc`](wrangler.jsonc) (custom domains included):
+
+```bash
+npm run build && npx wrangler deploy
+```
+
 ## Rules for picks
 
 - Free to use, or clearly marked as paid in `note`.
