@@ -206,7 +206,12 @@ const html = `<!DOCTYPE html>
 <meta property="og:url" content="${SITE}/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='2' width='28' height='28' rx='6' fill='%23ffef00' stroke='%23111' stroke-width='3'/><text x='16' y='22' font-family='monospace' font-weight='900' font-size='15' text-anchor='middle' fill='%23111'>SH</text></svg>">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#faf3e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15131b" media="(prefers-color-scheme: dark)">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly summary">
+<link rel="author" href="/humans.txt">
 <script>try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -312,9 +317,172 @@ await mkdir("dist", { recursive: true });
 await writeFile("dist/index.html", html);
 await copyFile("src/styles.css", "dist/styles.css");
 await copyFile("src/app.js", "dist/app.js");
-await writeFile("dist/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+// ---------- crawler, AI and app files ----------
+const linkOf = (it) => repoUrl(it);
+const byRef = (r) => all.find((i) => i.repo === r.ref && (r.refPath === undefined || (i.path || "") === r.refPath));
+const plain = (t) => String(t || "").replace(/\s+/g, " ").trim();
+const nextYear = new Date(Date.parse(data.updated) + 365 * 864e5).toISOString().slice(0, 10);
+
+await writeFile(
+  "dist/robots.txt",
+  `# ${title}
+# Everything here is public. Crawlers and AI agents are welcome.
+# AI-friendly summary: ${SITE}/llms.txt  (full version: ${SITE}/llms-full.txt)
+
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: ${SITE}/sitemap.xml
+`
+);
+
 await writeFile(
   "dist/sitemap.xml",
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc><lastmod>${data.updated}</lastmod></url></urlset>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${SITE}/</loc><lastmod>${data.updated}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+</urlset>
+`
 );
+
+// llms.txt (https://llmstxt.org): a short map of the site for language models
+const llmsLines = [
+  `# SkillHarbor`,
+  ``,
+  `> ${description}`,
+  ``,
+  `SkillHarbor (${SITE}) is a free, open-source directory for people who use Claude Code. Each pick links to its GitHub repo or official page and lists setup commands copied from that project's own README. Commands starting with "/" are typed inside Claude Code; everything else runs in a terminal. Source and contributions: ${REPO}`,
+  ``,
+  `For every pick with its setup commands in one file, read ${SITE}/llms-full.txt`,
+];
+for (const g of data.groups) {
+  llmsLines.push(``, `## ${g.title}`, ``);
+  for (const sec of g.sections) {
+    for (const it of sec.items) {
+      if (it.ref) continue;
+      llmsLines.push(`- [${plain(it.name)}](${linkOf(it)}): ${plain(it.desc)}`);
+    }
+    for (const r of sec.rows || []) llmsLines.push(`- ${plain(r.name)} (${sec.title}): ${plain(r.desc)}`);
+  }
+}
+llmsLines.push(``, `## Optional`, ``, `- [Full directory with setup commands](${SITE}/llms-full.txt)`, `- [Source on GitHub](${REPO})`, `- [Author on X](${X_URL})`, ``);
+await writeFile("dist/llms.txt", llmsLines.join("\n"));
+
+// llms-full.txt: every section, pick, command and note
+const full = [
+  `# SkillHarbor: full directory`,
+  ``,
+  `> ${description}`,
+  ``,
+  `Source: ${SITE} · Updated ${data.updated} · Contribute: ${REPO}`,
+  `Commands starting with "/" are typed inside Claude Code. Others run in a terminal. Check any project's code before you install it.`,
+];
+for (const g of data.groups) {
+  full.push(``, `## ${g.title}`);
+  for (const sec of g.sections) {
+    full.push(``, `### ${sec.title}`);
+    if (sec.intro) full.push(``, plain(sec.intro));
+    for (const it of sec.items) {
+      if (it.ref) {
+        const t = byRef(it);
+        if (t) full.push(``, `- ${plain(t.name)}: see above (${linkOf(t)})${it.why ? `. ${plain(it.why)}` : ""}`);
+        continue;
+      }
+      full.push(``, `#### ${plain(it.name)}${it.official ? " (official)" : ""}`, ``, plain(it.desc), `Link: ${linkOf(it)}`);
+      if (it.cmds?.length) full.push(`Setup:`, "```", ...it.cmds, "```");
+      if (it.note) full.push(`Note: ${plain(it.note)}`);
+    }
+    if (sec.rows?.length) {
+      full.push(``);
+      for (const r of sec.rows) full.push(`- ${plain(r.name)}: ${plain(r.desc)}${r.cmd ? ` · \`${r.cmd}\`` : ""}`);
+    }
+  }
+}
+full.push(``);
+await writeFile("dist/llms-full.txt", full.join("\n"));
+
+// Icons and web app manifest
+const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="#ffef00" stroke="#111" stroke-width="3"/><text x="16" y="22" font-family="monospace" font-weight="900" font-size="15" text-anchor="middle" fill="#111">SH</text></svg>\n`;
+await writeFile("dist/favicon.svg", faviconSvg);
+await writeFile(
+  "dist/site.webmanifest",
+  JSON.stringify(
+    {
+      name: "SkillHarbor",
+      short_name: "SkillHarbor",
+      description,
+      start_url: "/",
+      display: "standalone",
+      background_color: "#faf3e8",
+      theme_color: "#ffef00",
+      icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+    },
+    null,
+    2
+  ) + "\n"
+);
+
+await writeFile(
+  "dist/humans.txt",
+  `/* TEAM */
+Creator: @AKarippath
+X: ${X_URL}
+GitHub: ${REPO}
+
+/* THANKS */
+Every open-source project listed on SkillHarbor.
+Theme inspired by https://www.chilloutfox.com
+
+/* SITE */
+Last update: ${data.updated}
+Standards: HTML5, CSS3
+Software: plain Node.js build script, no framework
+`
+);
+
+await mkdir("dist/.well-known", { recursive: true });
+await writeFile(
+  "dist/.well-known/security.txt",
+  `Contact: ${REPO}/issues
+Expires: ${nextYear}T00:00:00.000Z
+Preferred-Languages: en
+Canonical: ${SITE}/.well-known/security.txt
+`
+);
+
+await writeFile(
+  "dist/404.html",
+  `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · SkillHarbor</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body style="display:grid;place-items:center;min-height:100vh;text-align:center">
+<main class="wrap">
+<h1>Page not found</h1>
+<p class="lede" style="margin:0 auto 24px">That page isn't here. Everything on SkillHarbor lives on one page.</p>
+<a class="btn primary" href="/">Back to SkillHarbor</a>
+</main>
+</body>
+</html>
+`
+);
+
 console.log(`Built dist/ with ${all.length} picks in ${totalSections} categories.`);
