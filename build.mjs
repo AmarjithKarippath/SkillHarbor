@@ -1,5 +1,5 @@
 // Builds the static site into dist/. No dependencies: `node build.mjs`.
-import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir, copyFile, cp } from "node:fs/promises";
 
 const SITE = "https://skillharbor.dev";
 const data = JSON.parse(await readFile("src/data/directory.json", "utf8"));
@@ -317,6 +317,8 @@ await mkdir("dist", { recursive: true });
 await writeFile("dist/index.html", html);
 await copyFile("src/styles.css", "dist/styles.css");
 await copyFile("src/app.js", "dist/app.js");
+// Files in public/ are copied as they are (for example, search engine verification files).
+await cp("public", "dist", { recursive: true }).catch((e) => { if (e.code !== "ENOENT") throw e; });
 // ---------- crawler, AI and app files ----------
 const linkOf = (it) => repoUrl(it);
 const byRef = (r) => all.find((i) => i.repo === r.ref && (r.refPath === undefined || (i.path || "") === r.refPath));
