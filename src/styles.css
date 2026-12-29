@@ -473,3 +473,7 @@ a.nav-mini { text-decoration: none; }
 a.nav-mini:hover { text-decoration: underline; }
 footer a { font-weight: 700; }
 @media (max-width: 480px) { .topbar .icon-btn[href] { display: none; } }
+
+/* MCP section */
+.mcp-tools { margin: 16px 0 0; font-size: 13px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mcp-tools code { font: 600 12px var(--font-mono); background: var(--bg-subtle); border: 2px solid var(--ink); border-radius: 6px; padding: 2px 7px; }

@@ -24,8 +24,9 @@ const icon = {
   github: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 00-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 015.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0012 .5z"/></svg>',
 };
 
-function cmdBlock(c) {
+function cmdBlock(c, label) {
   const inClaude = c.startsWith("/");
+  if (label) return `<div class="cmd"><span class="cmd-where cc" title="${esc(label[1])}">${esc(label[0])}</span><code>${esc(c)}</code><button class="copy" type="button" data-cmd="${esc(c)}" aria-label="Copy">Copy</button></div>`;
   return `<div class="cmd"><span class="cmd-where${inClaude ? " cc" : ""}" title="${
     inClaude ? "Type inside Claude Code" : "Run in your terminal"
   }">${inClaude ? "CC" : "$"}</span><code>${esc(c)}</code><button class="copy" type="button" data-cmd="${esc(
@@ -259,6 +260,7 @@ ${sidebar}
       <p class="lede">${toolCount} tools hand-picked from GitHub, each with a <b>one-line description and copy-paste setup commands.</b> Plus ${courseCount} courses on AI, Python and Azure (most of them free), ${promptCount} prompt guides and a cheat sheet of built-in commands.</p>
       <div class="btn-row">
         <a class="btn primary" href="#start-here">Start with 3 picks</a>
+        <a class="btn" href="#mcp">Connect to Claude</a>
         <a class="btn" href="#skills">Browse skills</a>
         <a class="btn" href="#prompts">Prompts</a>
         <a class="btn" href="#learn">Learn</a>
@@ -298,6 +300,18 @@ ${sidebar}
         <div class="connect-step"><span class="step-num">3</span><h3>Copy the folder</h3><p>Any folder with a SKILL.md works. Put it in your project or home skills folder.</p>${cmdBlock("cp -r my-skill ~/.claude/skills/")}</div>
       </div>
       <div class="legend"><span><span class="cmd-where cc badge">CC</span> type inside Claude Code</span><span><span class="cmd-where badge">$</span> run in your terminal</span></div>
+    </section>
+
+    <section class="panel" id="mcp">
+      <span class="panel-tag">New · MCP server</span>
+      <h2>Use SkillHarbor inside Claude</h2>
+      <p class="panel-sub">Connect once, then ask Claude to find picks for a task and set them up. Free, read-only, no sign-in.</p>
+      <div class="connect-grid">
+        <div class="connect-step"><span class="step-num">1</span><h3>Claude Code</h3><p>Run this once in your terminal. It adds SkillHarbor to every project.</p>${cmdBlock(`claude mcp add --transport http --scope user skillharbor ${SITE}/mcp`)}</div>
+        <div class="connect-step"><span class="step-num">2</span><h3>Claude apps</h3><p>In Claude on the web or desktop, open Settings, then Connectors, choose Add custom connector and paste this URL.</p>${cmdBlock(`${SITE}/mcp`, ["URL", "Connector URL"])}</div>
+        <div class="connect-step"><span class="step-num">3</span><h3>Ask Claude</h3><p>Claude searches the directory and shows each setup command, so you can check them before anything runs.</p>${cmdBlock("Find me SkillHarbor skills for code review and set up the best one", ["Ask", "Type this to Claude"])}</div>
+      </div>
+      <p class="mcp-tools">Tools: <code>search_skills</code> <code>get_skill</code> <code>get_install_commands</code> <code>list_categories</code> <code>start_here</code></p>
     </section>
   </div>
 
@@ -393,6 +407,7 @@ for (const g of data.groups) {
     for (const r of sec.rows || []) llmsLines.push(`- ${plain(r.name)} (${sec.title}): ${plain(r.desc)}`);
   }
 }
+llmsLines.push(``, `## MCP server`, ``, `- [SkillHarbor MCP](${SITE}/mcp): read-only Streamable HTTP MCP server with search_skills, get_skill, get_install_commands, list_categories and start_here. Add it with \`claude mcp add --transport http skillharbor ${SITE}/mcp\`.`, `- [Directory as JSON](${SITE}/picks.json)`);
 llmsLines.push(``, `## Optional`, ``, `- [Full directory with setup commands](${SITE}/llms-full.txt)`, `- [Source on GitHub](${REPO})`, `- [Author on X](${X_URL})`, ``);
 await writeFile("dist/llms.txt", llmsLines.join("\n"));
 
@@ -428,6 +443,31 @@ for (const g of data.groups) {
 }
 full.push(``);
 await writeFile("dist/llms-full.txt", full.join("\n"));
+
+// Machine-readable directory. The MCP server at /mcp (worker/index.js) reads this file.
+const picksJson = { updated: data.updated, site: SITE, startHere: data.startHere, categories: [], picks: [], plugins: [] };
+for (const g of data.groups) {
+  for (const s of g.sections) {
+    const items = s.items.filter((i) => !i.ref);
+    picksJson.categories.push({ id: s.id, title: s.title, group: g.id, groupTitle: g.title, picks: items.length, plugins: (s.rows || []).length });
+    for (const it of items) {
+      picksJson.picks.push({
+        id: (it.repo ? it.repo + (it.path ? "/" + it.path : "") : it.url.replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "")).toLowerCase(),
+        name: it.name, desc: it.desc, category: s.id, group: g.id, url: repoUrl(it),
+        ...(it.repo && { repo: it.repo }), ...(it.stars && { stars: it.stars }), ...(it.official && { official: true }),
+        ...(it.note && { note: it.note }), cmds: it.cmds || [],
+      });
+    }
+    for (const r of s.rows || []) picksJson.plugins.push({ name: r.name, desc: r.desc, cmd: r.cmd, category: s.id });
+  }
+}
+{
+  // Picks that share a page (for example, several built-in commands on one docs page) get the name added to their id.
+  const seen = {};
+  for (const p of picksJson.picks) seen[p.id] = (seen[p.id] || 0) + 1;
+  for (const p of picksJson.picks) if (seen[p.id] > 1) p.id += "#" + p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+await writeFile("dist/picks.json", JSON.stringify(picksJson));
 
 // Icons and web app manifest
 const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="#ffef00" stroke="#111" stroke-width="3"/><text x="16" y="22" font-family="monospace" font-weight="900" font-size="15" text-anchor="middle" fill="#111">SH</text></svg>\n`;

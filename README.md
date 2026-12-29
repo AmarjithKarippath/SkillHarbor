@@ -37,6 +37,16 @@ Find the section that fits and add an item:
 
 Run `npm run build` to check it builds, then open a pull request.
 
+## MCP server
+
+`worker/mcp.js` serves a read-only MCP server at `https://skillharbor.dev/mcp` (Streamable HTTP, no sign-in). It reads `dist/picks.json`, which the build writes. Tools: `search_skills`, `get_skill`, `get_install_commands`, `list_categories`, `start_here`.
+
+```bash
+claude mcp add --transport http --scope user skillharbor https://skillharbor.dev/mcp
+```
+
+To try it locally, run `npm run build && npx wrangler dev` and point a client at `http://localhost:8787/mcp`.
+
 ## Deploy
 
 The site runs on Cloudflare Workers as static assets, set up in [`wrangler.jsonc`](wrangler.jsonc) (custom domains included):
