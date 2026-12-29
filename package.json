@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "stars": "node scripts/refresh-stars.mjs",
-    "preview": "node build.mjs && python3 -m http.server 4321 -d dist"
+    "preview": "node build.mjs && python3 -m http.server 4321 -d dist",
+    "og": "node scripts/og-image.mjs"
   }
 }

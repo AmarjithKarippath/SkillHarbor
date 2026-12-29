@@ -205,7 +205,21 @@ const html = `<!DOCTYPE html>
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE}/">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta property="og:site_name" content="SkillHarbor">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="${SITE}/og-image.png">
+<meta property="og:image:secure_url" content="${SITE}/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SkillHarbor: free Claude Code skills, tools and courses, one command away">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AKarippath">
+<meta name="twitter:creator" content="@AKarippath">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${SITE}/og-image.png">
+<meta name="twitter:image:alt" content="SkillHarbor: free Claude Code skills, tools and courses, one command away">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#faf3e8" media="(prefers-color-scheme: light)">
