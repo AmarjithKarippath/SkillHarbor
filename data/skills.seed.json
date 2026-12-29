@@ -1,0 +1,83 @@
+{
+  "generated": "2026-12-29",
+  "source": "GitHub API star counts on 2026-12-29; candidates taken from anthropics/skills, ComposioHQ/awesome-claude-skills, travisvn/awesome-claude-skills, VoltAgent/awesome-agent-skills, hesreallyhim/awesome-claude-code and GitHub search",
+  "notes": "stars = GitHub stars on the generated date. license '' = no licence file at repo root, so link out and do not copy SKILL.md content. official = published by the vendor it is about.",
+  "categories": [
+    {"id": "engineering-workflow", "name": "Engineering workflow", "search_demand_monthly_global": 16000},
+    {"id": "design-frontend", "name": "Design & frontend UI", "search_demand_monthly_global": 40000},
+    {"id": "writing", "name": "Writing & humanizing", "search_demand_monthly_global": 16000},
+    {"id": "marketing-seo", "name": "Marketing & SEO", "search_demand_monthly_global": 16000},
+    {"id": "codebase-understanding", "name": "Codebase understanding & diagrams"},
+    {"id": "documents", "name": "Documents & office files"},
+    {"id": "media", "name": "Video, slides & media", "search_demand_monthly_global": 9000},
+    {"id": "testing", "name": "Testing & browser automation"},
+    {"id": "security", "name": "Security"},
+    {"id": "platforms", "name": "Official platform skills"},
+    {"id": "infra", "name": "Infrastructure & cloud"},
+    {"id": "data-science", "name": "Science & data"},
+    {"id": "skill-building", "name": "Building your own skills", "search_demand_monthly_global": 15000},
+    {"id": "collections", "name": "Collections & awesome lists"}
+  ],
+  "skills": [
+    {"repo": "mattpocock/skills", "stars": 360168, "license": "MIT", "category": "engineering-workflow", "official": false, "known_for": "grill-me and other engineering skills"},
+    {"repo": "obra/superpowers", "stars": 345377, "license": "MIT", "category": "engineering-workflow", "official": false, "known_for": "Full skills framework: planning, TDD, debugging, code review"},
+    {"repo": "affaan-m/ECC", "stars": 331444, "license": "MIT", "category": "engineering-workflow", "official": false, "known_for": "Agent harness: skills, memory, security"},
+    {"repo": "multica-ai/andrej-karpathy-skills", "stars": 243810, "license": "", "category": "engineering-workflow", "official": false, "known_for": "CLAUDE.md rules based on Karpathy's coding observations"},
+    {"repo": "wshobson/agents", "stars": 44240, "license": "MIT", "category": "engineering-workflow", "official": false, "known_for": "Plugin marketplace of agents, skills and commands"},
+    {"repo": "NeoLabHQ/context-engineering-kit", "stars": 1916, "license": "GPL-3.0", "category": "engineering-workflow", "official": false, "known_for": "Context engineering for better agent output"},
+
+    {"repo": "nextlevelbuilder/ui-ux-pro-max-skill", "stars": 175438, "license": "MIT", "category": "design-frontend", "official": false, "known_for": "UI/UX design intelligence"},
+    {"repo": "Leonxlnx/taste-skill", "stars": 134858, "license": "MIT", "category": "design-frontend", "official": false, "known_for": "Art direction and visual taste for coding agents"},
+    {"repo": "pbakaus/impeccable", "stars": 132545, "license": "Apache-2.0", "category": "design-frontend", "official": false, "known_for": "Design vocabulary: polish, critique, bolder"},
+    {"repo": "anthropics/skills", "path": "skills/frontend-design", "stars": 213372, "license": "Apache-2.0", "category": "design-frontend", "official": true, "known_for": "Anthropic's frontend-design skill"},
+
+    {"repo": "blader/humanizer", "stars": 85609, "license": "MIT", "category": "writing", "official": false, "known_for": "Removes signs of AI-generated writing"},
+    {"repo": "JuliusBrussee/caveman", "stars": 129371, "license": "Apache-2.0", "category": "writing", "official": false, "known_for": "Terse answers that use fewer tokens"},
+
+    {"repo": "coreyhaines31/marketingskills", "stars": 69295, "license": "MIT", "category": "marketing-seo", "official": false, "known_for": "CRO, copywriting, SEO, analytics"},
+    {"repo": "AgriciDaniel/claude-seo", "stars": 37216, "license": "MIT", "category": "marketing-seo", "official": false, "known_for": "30 SEO sub-skills and 20 sub-agents"},
+
+    {"repo": "Graphify-Labs/graphify", "stars": 166259, "license": "Apache-2.0", "category": "codebase-understanding", "official": false, "known_for": "Turns a codebase into a queryable knowledge graph"},
+    {"repo": "tt-a1i/archify", "stars": 115245, "license": "Apache-2.0", "category": "codebase-understanding", "official": false, "known_for": "Interactive architecture diagrams"},
+
+    {"repo": "anthropics/skills", "path": "skills/docx,skills/pdf,skills/pptx,skills/xlsx", "stars": 213372, "license": "see repo", "category": "documents", "official": true, "known_for": "The document skills Claude itself uses"},
+    {"repo": "PleasePrompto/notebooklm-skill", "stars": 7809, "license": "MIT", "category": "documents", "official": false, "known_for": "Query Google NotebookLM notebooks"},
+
+    {"repo": "remotion-dev/skills", "stars": 10551, "license": "", "category": "media", "official": true, "known_for": "Make videos in code with Remotion"},
+    {"repo": "zarazhangrui/frontend-slides", "stars": 35268, "license": "MIT", "category": "media", "official": false, "known_for": "Web slide decks"},
+
+    {"repo": "lackeyjb/playwright-skill", "stars": 3388, "license": "MIT", "category": "testing", "official": false, "known_for": "Playwright browser automation"},
+    {"repo": "anthropics/skills", "path": "skills/webapp-testing", "stars": 213372, "license": "Apache-2.0", "category": "testing", "official": true, "known_for": "Test local web apps with Playwright"},
+    {"repo": "conorluddy/ios-simulator-skill", "stars": 1382, "license": "MIT", "category": "testing", "official": false, "known_for": "Xcode and iOS Simulator control"},
+
+    {"repo": "trailofbits/skills", "stars": 9216, "license": "CC-BY-SA-4.0", "category": "security", "official": true, "known_for": "Security research and audit workflows"},
+    {"repo": "getsentry/skills", "stars": 1280, "license": "Apache-2.0", "category": "security", "official": true, "known_for": "Sentry team's dev skills, incl. code review"},
+
+    {"repo": "vercel-labs/agent-skills", "stars": 36502, "license": "", "category": "platforms", "official": true, "known_for": "Vercel / Next.js / React best practices"},
+    {"repo": "google/skills", "stars": 27927, "license": "Apache-2.0", "category": "platforms", "official": true, "known_for": "Google products and technologies"},
+    {"repo": "huggingface/skills", "stars": 11588, "license": "Apache-2.0", "category": "platforms", "official": true, "known_for": "Hugging Face ecosystem"},
+    {"repo": "expo/skills", "stars": 4482, "license": "MIT", "category": "platforms", "official": true, "known_for": "Expo and EAS"},
+    {"repo": "cloudflare/skills", "stars": 3817, "license": "Apache-2.0", "category": "platforms", "official": true, "known_for": "Building on Cloudflare"},
+    {"repo": "supabase/agent-skills", "stars": 3309, "license": "MIT", "category": "platforms", "official": true, "known_for": "Supabase"},
+    {"repo": "stripe/ai", "stars": 2175, "license": "MIT", "category": "platforms", "official": true, "known_for": "Stripe payments"},
+    {"repo": "czlonkowski/n8n-skills", "stars": 6870, "license": "MIT", "category": "platforms", "official": false, "known_for": "Build n8n workflows"},
+    {"repo": "firecrawl/skills", "stars": 218, "license": "ISC", "category": "platforms", "official": true, "known_for": "Web search, scraping and crawling"},
+    {"repo": "neondatabase/agent-skills", "stars": 131, "license": "Apache-2.0", "category": "platforms", "official": true, "known_for": "Neon serverless Postgres"},
+    {"repo": "better-auth/skills", "stars": 241, "license": "", "category": "platforms", "official": true, "known_for": "Better Auth"},
+    {"repo": "qdrant/skills", "stars": 278, "license": "Apache-2.0", "category": "platforms", "official": true, "known_for": "Qdrant vector search"},
+
+    {"repo": "antonbabenko/terraform-skill", "stars": 2550, "license": "", "category": "infra", "official": false, "known_for": "Terraform and OpenTofu"},
+    {"repo": "hashicorp/agent-skills", "stars": 964, "license": "MPL-2.0", "category": "infra", "official": true, "known_for": "HashiCorp products"},
+    {"repo": "zxkane/aws-skills", "stars": 381, "license": "MIT", "category": "infra", "official": false, "known_for": "AWS CDK, serverless, cost"},
+
+    {"repo": "K-Dense-AI/scientific-agent-skills", "stars": 62120, "license": "MIT", "category": "data-science", "official": false, "known_for": "Science skills library"},
+
+    {"repo": "anthropics/skills", "path": "skills/skill-creator", "stars": 213372, "license": "Apache-2.0", "category": "skill-building", "official": true, "known_for": "Official skill for writing skills"},
+    {"repo": "yusufkaraaslan/Skill_Seekers", "stars": 15574, "license": "MIT", "category": "skill-building", "official": false, "known_for": "Turn docs sites, repos and PDFs into skills"},
+
+    {"repo": "ComposioHQ/awesome-claude-skills", "stars": 82445, "license": "", "category": "collections", "official": false, "known_for": "Largest Claude skills list"},
+    {"repo": "hesreallyhim/awesome-claude-code", "stars": 61019, "license": "", "category": "collections", "official": false, "known_for": "Claude Code resources"},
+    {"repo": "travisvn/awesome-claude-skills", "stars": 16226, "license": "", "category": "collections", "official": false, "known_for": "Claude skills list"},
+    {"repo": "VoltAgent/awesome-agent-skills", "stars": null, "license": "", "category": "collections", "official": false, "known_for": "Cross-agent list with official vendor skills"}
+  ]
+}
